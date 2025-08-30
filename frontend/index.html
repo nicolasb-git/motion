@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion Detection Control Panel</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-video"></i>
+                    <h1>Motion Detection</h1>
+                </div>
+                <div class="connection-status" id="connectionStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Connection Settings -->
+        <div class="connection-panel">
+            <div class="connection-form">
+                <div class="input-group">
+                    <label for="apiUrl">API URL:</label>
+                    <input type="text" id="apiUrl" placeholder="http://192.168.1.53:8080" value="http://192.168.1.53:8080">
+                </div>
+                <button id="testConnection" class="btn btn-primary">
+                    <i class="fas fa-plug"></i>
+                    Test Connection
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Status Cards -->
+            <div class="status-grid">
+                <div class="status-card" id="displayStatus">
+                    <div class="card-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Display Status</h3>
+                        <p class="status-text" id="displayText">Unknown</p>
+                    </div>
+                </div>
+
+                <div class="status-card" id="motionStatus">
+                    <div class="card-icon">
+                        <i class="fas fa-motion"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Motion Detection</h3>
+                        <p class="status-text" id="motionText">Unknown</p>
+                    </div>
+                </div>
+
+                <div class="status-card" id="thresholdStatus">
+                    <div class="card-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Sensitivity</h3>
+                        <p class="status-text" id="thresholdText">Unknown</p>
+                    </div>
+                </div>
+
+                <div class="status-card" id="areaStatus">
+                    <div class="card-icon">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Min Area</h3>
+                        <p class="status-text" id="areaText">Unknown</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="control-section">
+                    <h2>Display Control</h2>
+                    <div class="control-buttons">
+                        <button id="enableDisplay" class="btn btn-success">
+                            <i class="fas fa-eye"></i>
+                            Enable Display
+                        </button>
+                        <button id="disableDisplay" class="btn btn-danger">
+                            <i class="fas fa-eye-slash"></i>
+                            Disable Display
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h2>Configuration</h2>
+                    <div class="config-form">
+                        <div class="input-group">
+                            <label for="thresholdInput">Sensitivity Threshold:</label>
+                            <input type="range" id="thresholdInput" min="5" max="100" value="25">
+                            <span class="range-value" id="thresholdValue">25</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="areaInput">Minimum Motion Area:</label>
+                            <input type="range" id="areaInput" min="100" max="2000" value="500" step="100">
+                            <span class="range-value" id="areaValue">500</span>
+                        </div>
+                        <button id="updateConfig" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Update Configuration
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Monitoring -->
+            <div class="monitoring-panel">
+                <div class="monitoring-header">
+                    <h2>Live Monitoring</h2>
+                    <button id="toggleMonitoring" class="btn btn-secondary">
+                        <i class="fas fa-play"></i>
+                        Start Monitoring
+                    </button>
+                </div>
+                <div class="monitoring-content" id="monitoringContent">
+                    <div class="monitoring-placeholder">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Click "Start Monitoring" to begin real-time status updates</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log Panel -->
+            <div class="log-panel">
+                <div class="log-header">
+                    <h2>Activity Log</h2>
+                    <button id="clearLog" class="btn btn-secondary">
+                        <i class="fas fa-trash"></i>
+                        Clear Log
+                    </button>
+                </div>
+                <div class="log-content" id="logContent">
+                    <div class="log-entry">
+                        <span class="log-time">System Ready</span>
+                        <span class="log-message">Frontend loaded successfully</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
