@@ -9,9 +9,11 @@ A sophisticated motion detection system for Raspberry Pi cameras that captures a
 - **🔄 Real-time Display Control**: Toggle camera display on/off via HTTP API
 - **⚙️ Dynamic Configuration**: Update detection parameters in real-time
 - **📊 Status Monitoring**: Real-time system status and monitoring
+- **🌡️ Temperature Monitoring**: Live Raspberry Pi temperature display with color-coded alerts
 - **🔒 False Positive Reduction**: Consecutive motion frame validation
 - **📁 Organized Storage**: Timestamped images with motion area information
 - **🌐 HTTP API**: RESTful endpoints for remote control and monitoring
+- **💻 Modern Web Interface**: Responsive frontend with real-time temperature widget
 
 ## 🚀 Quick Start
 
@@ -86,8 +88,10 @@ Then open `http://localhost:3000` in your browser.
 - **🌐 Remote Control**: Control from any device, anywhere
 - **📱 Responsive Design**: Works on desktop, tablet, and mobile
 - **🎯 Real-time Updates**: Live status monitoring and control
+- **🌡️ Temperature Widget**: Live Raspberry Pi temperature display with color-coded alerts
 - **📊 Visual Dashboard**: Beautiful, intuitive interface
 - **🔗 Easy Setup**: Simple API URL configuration
+- **⏱️ Auto-refresh**: Temperature updates every 2 seconds during monitoring
 
 #### **Deployment Options**
 - **Local Network**: Run `python server.py` on any computer
@@ -103,7 +107,8 @@ The system includes a built-in HTTP API server for real-time control:
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/status` | GET | Get current system status |
+| `/status` | GET | Get current system status (includes temperature) |
+| `/temperature` | GET | Get device temperature only |
 | `/enable_display` | GET | Enable real-time display |
 | `/disable_display` | GET | Disable real-time display |
 | `/config` | POST | Update motion detection parameters |
@@ -123,6 +128,11 @@ curl http://localhost:8080/disable_display
 **Get Status**
 ```bash
 curl http://localhost:8080/status
+```
+
+**Get Temperature**
+```bash
+curl http://localhost:8080/temperature
 ```
 
 **Update Configuration**
@@ -145,6 +155,9 @@ python control_display.py --disable
 
 # Check status
 python control_display.py --status
+
+# Get temperature
+python control_display.py --temperature
 
 # Monitor continuously
 python control_display.py --monitor
@@ -198,10 +211,11 @@ motion/
 │   ├── test_camera_advanced.py   # Advanced camera diagnostics
 │   └── main_picamera2_debug.py   # Debug version with verbose logging
 ├── frontend/                      # Modern web interface
-│   ├── index.html                 # Main HTML interface
-│   ├── styles.css                 # Responsive CSS styling
-│   ├── script.js                  # JavaScript functionality
+│   ├── index.html                 # Main HTML interface with temperature widget
+│   ├── styles.css                 # Responsive CSS styling with temperature colors
+│   ├── script.js                  # JavaScript functionality with temperature monitoring
 │   ├── server.py                  # Simple HTTP server
+│   ├── server_enhanced.py         # Enhanced HTTP server with CORS
 │   └── README.md                  # Frontend documentation
 └── README.md                      # This file
 ```
@@ -257,12 +271,50 @@ motion/
    sudo ufw allow 8080
    ```
 
+## 🌡️ Temperature Monitoring
+
+### Temperature Features
+
+- **Real-time Display**: Live temperature widget in web interface
+- **Color-coded Alerts**: 
+  - 🟢 **Green**: < 50°C (Normal)
+  - 🟡 **Yellow**: 50-70°C (Warning)
+  - 🔴 **Red**: > 70°C (Danger)
+- **Dual Units**: Celsius and Fahrenheit display
+- **Auto-refresh**: Updates every 2 seconds during monitoring
+- **Multiple Sources**: Thermal zones and vcgencmd support
+
+### Temperature API
+
+```bash
+# Get temperature only
+curl http://localhost:8080/temperature
+
+# Get full status (includes temperature)
+curl http://localhost:8080/status
+
+# Command line temperature check
+python control_display.py --temperature
+```
+
+### Temperature Response Format
+
+```json
+{
+  "status": "success",
+  "temperature_celsius": 39.4,
+  "temperature_fahrenheit": 102.9,
+  "timestamp": 1760262769.507
+}
+```
+
 ## 📊 Monitoring and Logs
 
 ### Log Files
 
 - **Motion detection logs**: `motion_detector.log`
 - **API server logs**: Included in main log file
+- **Temperature logs**: Temperature readings and errors
 - **Error tracking**: Automatic error logging and reporting
 
 ### Status Monitoring
@@ -294,13 +346,16 @@ The system tracks:
 
 ## 🚀 Future Enhancements
 
-- [ ] Web-based control interface
+- [x] Web-based control interface
+- [x] Temperature monitoring widget
 - [ ] Email/SMS notifications
 - [ ] Cloud storage integration
 - [ ] Machine learning motion detection
 - [ ] Multi-camera support
 - [ ] Scheduled recording
 - [ ] Video recording mode
+- [ ] Temperature history charts
+- [ ] Temperature alerts and notifications
 
 ## 🤝 Contributing
 

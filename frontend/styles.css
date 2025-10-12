@@ -244,6 +244,34 @@ body {
     color: #dc3545;
 }
 
+/* Temperature-specific styles */
+.temperature-icon {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24) !important;
+}
+
+.temperature-details {
+    font-size: 0.9rem;
+    color: #888;
+    margin-top: 5px;
+    font-weight: 400;
+}
+
+.status-text.temperature-normal {
+    color: #28a745;
+}
+
+.status-text.temperature-warning {
+    color: #ffc107;
+}
+
+.status-text.temperature-danger {
+    color: #dc3545;
+}
+
+.status-text.temperature-error {
+    color: #6c757d;
+}
+
 /* Control Panel */
 .control-panel {
     background: rgba(255, 255, 255, 0.95);

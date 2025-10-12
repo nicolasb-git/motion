@@ -18,6 +18,7 @@ import threading
 import json
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import urllib.parse
+import subprocess
 
 class PiCameraMotionDetector:
     def __init__(self, threshold=25, min_area=500, 
@@ -75,6 +76,61 @@ class PiCameraMotionDetector:
         )
         self.logger = logging.getLogger(__name__)
     
+    def get_device_temperature(self):
+        """Get device temperature from thermal zone on Raspberry Pi"""
+        try:
+            # Try multiple thermal zone paths for Raspberry Pi
+            thermal_paths = [
+                '/sys/class/thermal/thermal_zone0/temp',
+                '/sys/class/thermal/thermal_zone1/temp',
+                '/sys/devices/virtual/thermal/thermal_zone0/temp'
+            ]
+            
+            for thermal_path in thermal_paths:
+                try:
+                    result = subprocess.run(
+                        ['cat', thermal_path],
+                        capture_output=True,
+                        text=True,
+                        timeout=5
+                    )
+                    
+                    if result.returncode == 0 and result.stdout.strip():
+                        # Convert millidegrees to degrees Celsius
+                        temp_millidegrees = int(result.stdout.strip())
+                        temp_celsius = temp_millidegrees / 1000.0
+                        self.logger.info(f"Temperature read successfully from {thermal_path}: {temp_celsius:.1f}°C")
+                        return temp_celsius
+                except Exception as e:
+                    self.logger.debug(f"Failed to read from {thermal_path}: {e}")
+                    continue
+            
+            # If all thermal paths fail, try vcgencmd
+            try:
+                result = subprocess.run(
+                    ['vcgencmd', 'measure_temp'],
+                    capture_output=True,
+                    text=True,
+                    timeout=5
+                )
+                
+                if result.returncode == 0:
+                    # Parse output like "temp=45.1'C"
+                    temp_str = result.stdout.strip()
+                    if "temp=" in temp_str and "'C" in temp_str:
+                        temp_celsius = float(temp_str.split("temp=")[1].split("'C")[0])
+                        self.logger.info(f"Temperature read successfully via vcgencmd: {temp_celsius:.1f}°C")
+                        return temp_celsius
+            except Exception as e:
+                self.logger.debug(f"Failed to read temperature via vcgencmd: {e}")
+            
+            self.logger.warning("All temperature reading methods failed")
+            return None
+                
+        except Exception as e:
+            self.logger.error(f"Error reading temperature: {e}")
+            return None
+    
     def start_api_server(self):
         """Start the HTTP API server for display control"""
         try:
@@ -105,11 +161,14 @@ class PiCameraMotionDetector:
                         self.end_headers()
                         
                         with detector_instance.display_lock:
+                            temperature = detector_instance.get_device_temperature()
                             status = {
                                 'display_enabled': detector_instance.display_enabled,
                                 'motion_detection_active': detector_instance.camera is not None,
                                 'threshold': detector_instance.threshold,
-                                'min_area': detector_instance.min_area
+                                'min_area': detector_instance.min_area,
+                                'temperature_celsius': temperature,
+                                'temperature_fahrenheit': temperature * 9/5 + 32 if temperature is not None else None
                             }
                         
                         self.wfile.write(json.dumps(status).encode())
@@ -132,6 +191,29 @@ class PiCameraMotionDetector:
                         self.send_header('Content-type', 'application/json')
                         self.end_headers()
                         response = {'status': 'success', 'message': 'Display disabled', 'display_enabled': False}
+                        self.wfile.write(json.dumps(response).encode())
+                        
+                    elif path == '/temperature':
+                        temperature = detector_instance.get_device_temperature()
+                        
+                        self.send_response(200)
+                        self.send_header('Content-type', 'application/json')
+                        self.end_headers()
+                        
+                        if temperature is not None:
+                            response = {
+                                'status': 'success',
+                                'temperature_celsius': temperature,
+                                'temperature_fahrenheit': temperature * 9/5 + 32,
+                                'timestamp': time.time()
+                            }
+                        else:
+                            response = {
+                                'status': 'error',
+                                'message': 'Failed to read temperature',
+                                'timestamp': time.time()
+                            }
+                        
                         self.wfile.write(json.dumps(response).encode())
                         
                     else:

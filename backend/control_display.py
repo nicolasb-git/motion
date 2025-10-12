@@ -83,6 +83,19 @@ class DisplayController:
             print(f"Connection error: {e}")
             return False
     
+    def get_temperature(self):
+        """Get device temperature"""
+        try:
+            response = requests.get(f"{self.base_url}/temperature")
+            if response.status_code == 200:
+                return response.json()
+            else:
+                print(f"Error getting temperature: {response.status_code}")
+                return None
+        except requests.exceptions.RequestException as e:
+            print(f"Connection error: {e}")
+            return None
+    
     def monitor_status(self, interval=5):
         """Continuously monitor system status"""
         print(f"Monitoring system status every {interval} seconds...")
@@ -97,6 +110,10 @@ class DisplayController:
                     print(f"   Motion Detection: {'🟢 Active' if status['motion_detection_active'] else '🔴 Inactive'}")
                     print(f"   Threshold: {status['threshold']}")
                     print(f"   Min Area: {status['min_area']}")
+                    if status.get('temperature_celsius') is not None:
+                        print(f"   Temperature: {status['temperature_celsius']:.1f}°C ({status['temperature_fahrenheit']:.1f}°F)")
+                    else:
+                        print(f"   Temperature: ❌ Unable to read")
                 
                 time.sleep(interval)
                 
@@ -113,6 +130,7 @@ def main():
     parser.add_argument('--disable', action='store_true', help='Disable real-time display')
     parser.add_argument('--status', action='store_true', help='Show current status')
     parser.add_argument('--monitor', action='store_true', help='Continuously monitor status')
+    parser.add_argument('--temperature', action='store_true', help='Get current device temperature')
     parser.add_argument('--threshold', type=int, help='Update motion threshold')
     parser.add_argument('--min-area', type=int, help='Update minimum motion area')
     
@@ -134,6 +152,18 @@ def main():
             print(f"   Min Area: {status['min_area']}")
     elif args.monitor:
         controller.monitor_status()
+    elif args.temperature:
+        temp_data = controller.get_temperature()
+        if temp_data:
+            if temp_data.get('status') == 'success':
+                print(f"🌡️  Device Temperature:")
+                print(f"   Celsius: {temp_data['temperature_celsius']:.1f}°C")
+                print(f"   Fahrenheit: {temp_data['temperature_fahrenheit']:.1f}°F")
+                print(f"   Timestamp: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(temp_data['timestamp']))}")
+            else:
+                print(f"❌ Error reading temperature: {temp_data.get('message', 'Unknown error')}")
+        else:
+            print("❌ Failed to get temperature data")
     elif args.threshold is not None or args.min_area is not None:
         controller.update_config(args.threshold, args.min_area)
     else:
@@ -143,6 +173,7 @@ def main():
         print("  python control_display.py --disable    # Disable display")
         print("  python control_display.py --status     # Show status")
         print("  python control_display.py --monitor    # Monitor continuously")
+        print("  python control_display.py --temperature  # Get device temperature")
         print("  python control_display.py --threshold 20 --min-area 300  # Update config")
 
 if __name__ == "__main__":

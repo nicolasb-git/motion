@@ -22,6 +22,7 @@ class MotionDetectionController {
         this.motionStatus = document.getElementById('motionStatus');
         this.thresholdStatus = document.getElementById('thresholdStatus');
         this.areaStatus = document.getElementById('areaStatus');
+        this.temperatureStatus = document.getElementById('temperatureStatus');
 
         // Control elements
         this.enableDisplayBtn = document.getElementById('enableDisplay');
@@ -179,11 +180,58 @@ class MotionDetectionController {
         const areaText = document.getElementById('areaText');
         areaText.textContent = status.min_area;
 
+        // Update temperature
+        this.updateTemperatureDisplay(status);
+
         // Update input values
         this.thresholdInput.value = status.threshold;
         this.thresholdValue.textContent = status.threshold;
         this.areaInput.value = status.min_area;
         this.areaValue.textContent = status.min_area;
+    }
+
+    updateTemperatureDisplay(status) {
+        const temperatureText = document.getElementById('temperatureText');
+        const temperatureDetails = document.getElementById('temperatureDetails');
+        
+        if (status.temperature_celsius !== null && status.temperature_celsius !== undefined) {
+            const tempC = status.temperature_celsius;
+            const tempF = status.temperature_fahrenheit;
+            
+            temperatureText.textContent = `${tempC.toFixed(1)}°C`;
+            temperatureDetails.textContent = `${tempF.toFixed(1)}°F`;
+            
+            // Set temperature status class based on temperature ranges
+            temperatureText.className = 'status-text';
+            if (tempC < 50) {
+                temperatureText.classList.add('temperature-normal');
+            } else if (tempC < 70) {
+                temperatureText.classList.add('temperature-warning');
+            } else {
+                temperatureText.classList.add('temperature-danger');
+            }
+            
+            this.log(`Temperature updated: ${tempC.toFixed(1)}°C (${tempF.toFixed(1)}°F)`, 'info');
+        } else {
+            temperatureText.textContent = 'Unknown';
+            temperatureDetails.textContent = 'Temperature not available';
+            temperatureText.className = 'status-text temperature-error';
+            this.log('Temperature data not available in status response', 'warning');
+        }
+    }
+
+    async getTemperature() {
+        try {
+            const response = await this.makeApiCall('/temperature');
+            if (response && response.status === 'success') {
+                return response;
+            } else {
+                throw new Error(response?.message || 'Failed to get temperature');
+            }
+        } catch (error) {
+            this.log(`Failed to get temperature: ${error.message}`, 'error');
+            return null;
+        }
     }
 
     async enableDisplay() {
@@ -304,6 +352,11 @@ class MotionDetectionController {
                 <div class="monitoring-item">
                     <h4>Min Area</h4>
                     <p>${this.currentStatus.min_area}</p>
+                </div>
+                <div class="monitoring-item">
+                    <h4>Temperature</h4>
+                    <p>${this.currentStatus.temperature_celsius !== null ? 
+                        `${this.currentStatus.temperature_celsius.toFixed(1)}°C` : 'Error'}</p>
                 </div>
             </div>
         `;
